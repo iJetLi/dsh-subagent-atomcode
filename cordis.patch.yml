@@ -12,3 +12,7 @@
         provider: atomcode
         toolName: subagent_atomcode
         maxDepth: provider-managed
+    - id: atomcode-link-tools
+      name: '@atomcode/dsh-subagent-atomcode'
+      config:
+        permission: allow

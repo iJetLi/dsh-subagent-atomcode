@@ -5,11 +5,13 @@
   "type": "module",
   "description": "AtomCode subagent backend for DeepSeek Harness: delegates one task to the AtomCode CLI over the Agent Client Protocol",
   "exports": {
+    ".": "./index.ts",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
+    "index.ts",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
@@ -21,7 +23,12 @@
     }
   },
   "dependencies": {
+    "@agentclientprotocol/sdk": "1.4.0",
     "@deepseek-ai/dsh-subagent-acp": "0.3.0-rc.4",
     "@deepseek-ai/dsh-tool-subagent": "0.3.0-rc.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "~5.5.4"
   }
 }
