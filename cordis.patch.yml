@@ -1,0 +1,14 @@
+- insert:
+    - id: subagent-atomcode
+      name: '@deepseek-ai/dsh-subagent-acp'
+      config:
+        providerName: atomcode
+        command: atomcode
+        args: ['acp']
+        permission: allow
+    - id: tool-subagent-atomcode
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: atomcode
+        toolName: subagent_atomcode
+        maxDepth: provider-managed

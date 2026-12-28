@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "AtomCode subagent",
+    "description": "Delegate one task to the AtomCode CLI over the Agent Client Protocol, using AtomCode's native authentication and settings.",
+    "detail": "docs/DETAIL.md"
+  }
+}

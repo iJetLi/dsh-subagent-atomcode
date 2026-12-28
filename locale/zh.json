@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "AtomCode 子智能体",
+    "description": "通过 Agent Client Protocol 把单个任务委派给 AtomCode CLI，使用 AtomCode 原生认证与设置。",
+    "detail": "docs/DETAIL.md"
+  }
+}
