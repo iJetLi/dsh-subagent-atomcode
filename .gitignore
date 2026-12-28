@@ -4,11 +4,10 @@ dist/
 .atomcode/
 
 # demo recording intermediates
-demo/frames/
-demo/frames.seq/
-demo/vcheck/
-demo/stats.txt
-
 demo/sc/
-demo/vcheck/
 demo/video-only.mp4
+demo/*.b64
+
+demo/sc-hq/
+demo/demo-video-hq.mp4
+demo/presentation-hq.html

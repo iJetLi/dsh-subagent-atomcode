@@ -9,7 +9,7 @@
     "scene": 2,
     "start": 7450,
     "rate": 7,
-    "text": "架构：DSH 注册 atomcode 子智能体后端和常驻会话工具，通过标准输入输出的 ACP 协议，驱动 atomcode 子进程。"
+    "text": "架构：DSH 侧注册 atomcode 子智能体后端与常驻会话工具，经 ACP 协议驱动 atomcode 子进程。"
   },
   {
     "scene": 3,
@@ -27,7 +27,7 @@
     "scene": 5,
     "start": 37400,
     "rate": 7,
-    "text": "AtomCode 这边：web UI 左侧工作区里的每个会话，都来自 DSH 的委派。每次调用都留下完整记录，随时可以回看。"
+    "text": "AtomCode 的 web UI 里，左侧工作区的每个会话都来自 DSH 委派，完整记录随时可查。"
   },
   {
     "scene": 6,
@@ -38,7 +38,19 @@
   {
     "scene": 7,
     "start": 50400,
+    "rate": 7,
+    "text": "反过来也行：AtomCode 里说一句让 dsh 回答，dsh-link 技能把任务 POST 到 DSH 的接收路由。"
+  },
+  {
+    "scene": 8,
+    "start": 56900,
+    "rate": 7,
+    "text": "接收端按工作目录找到专属会话，注入任务，等这轮结束把回复回传。实测问包名，它返回 atomcode 斜杠 dsh-subagent-atomcode。"
+  },
+  {
+    "scene": 9,
+    "start": 65300,
     "rate": 6,
-    "text": "总结：一次性用 subagent atomcode，迭代用 atomcode chat 系列，查询用 atomcode info。说话即委派，两侧可回看。"
+    "text": "一句话总结：正向用 subagent atomcode 和 chat 系列，反向用 dsh-send 和 dsh-link。双向打通，两侧都能回看。"
   }
 ]

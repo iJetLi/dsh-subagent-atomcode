@@ -14,13 +14,28 @@
 
 ## 演示视频与 H5
 
-- [`demo/demo-video.mp4`](demo/demo-video.mp4) — 完整流程演示视频（H.264 + AAC 立体声旁白，1280×860，30fps，约 59 秒，7 幕自动播放）：架构总览 → 一次性委派 → 多轮协作 → AtomCode webui 侧视角 → 工具清单 → 结尾。所有内容来自真实调用返回。
-- [`demo/presentation.html`](demo/presentation.html) — 同内容的互动 H5（单文件，浏览器打开即播；空格暂停，←/→ 步进，底部进度点跳幕）。
-- **录制管线**（真实时间，非逐帧重启）：
-  - [`demo/record-cdp.mjs`](demo/record-cdp.mjs) — CDP `Page.screencastFrame` 实时录屏：`node demo/record-cdp.mjs`（单个 headless Chrome、`Emulation.setDeviceMetricsOverride` 强制 1280×860 视口、按帧时间戳记 manifest）。
-  - [`demo/narration.json`](demo/narration.json) + [`demo/synth-tts.ps1`](demo/synth-tts.ps1) — 7 段中文旁白文案与 Windows SAPI（Microsoft Huihui）合成 → `demo/audio/sceneN.wav`（已合入，见 `demo/audio/`）。
-  - [`demo/assemble.py`](demo/assemble.py) — 按帧时间戳做 ffconcat（变帧率→`fps=30`）编码，再以 `adelay` + `amix` 把旁白按幕起点 200ms 延迟混入，立体声 AAC 输出 `demo-video.mp4`。
-  - 早期「每帧重启 Chrome + virtual-time 截图」的方式已废弃：data-URI 配图在虚拟时间截图下有解码竞态，导致第 5 幕整幕闪烁。
+- [`demo/demo-video.mp4`](demo/demo-video.mp4) — 入库版演示视频（1280×860，30fps，H.264 + AAC 立体声，约 74.6 秒，9 幕自动播放）：架构总览 → 一次性委派 → 多轮协作 → AtomCode webui 侧视角 → 工具清单 → **反向链路（AtomCode→DSH）** → **反向实测** → 结尾。内容全部来自真实调用返回。
+- `demo/demo-video-hq.mp4` — 发布用清晰版（**1920×1290，不入库**）：由 1.5× 版式重新渲染而来，文字真正按 1920 栅格渲染（不是放大）。需要时按下述管线重新生成。
+- [`demo/presentation.html`](demo/presentation.html) — 互动 H5 单文件（浏览器打开即播；空格暂停，←/→ 步进，底部进度点跳幕）。`demo/presentation-hq.html` 是 1.5× 版式（构建产物，不入库）。
+
+**生成管线**（真实时间录屏，非逐帧重启）：
+
+1. [`demo/synth-melotts.py`](demo/synth-melotts.py) — 用本地 MeloTTS 中文权重（`~/.dsh/whaletalk-models/melotts-zh`，离线加载）合成 9 段旁白到 `demo/audio/sceneN.wav`；按每幕窗口（`900 + steps*950 + 1800` ms）自动搜索语速，确保每段落在本幕内。
+2. [`demo/build-hq.py`](demo/build-hq.py) — 把 [`presentation.template.html`](demo/presentation.template.html) 中所有 px 长度 ×1.5，生成 1920×1290 版式 `presentation-hq.html`（CDP screencast 的位图跟随 CSS 像素，DPR 不生效，所以要真清晰必须放大版式）。
+3. [`demo/record-cdp.mjs`](demo/record-cdp.mjs) — CDP `Page.screencastFrame` 实时录屏：`node demo/record-cdp.mjs <outDir> <waitSec> <port> <scale> <page> <format> <quality>`；单个 headless Chrome、视口 = 1280×860×scale、按帧时间戳写 manifest。大图用 `jpeg` 传输（PNG 在 1920×1290 下只有 ~7fps，JPEG 可到 ~22fps）。
+4. [`demo/assemble.py`](demo/assemble.py) — 按帧时间戳做 ffconcat（变帧率→`fps=30`），再以 `adelay` + `amix` 把旁白按幕起点 200ms 延迟混入，末端 `loudnorm` 归一（−16 LUFS），立体声 AAC 输出。
+
+```bash
+# 高清版（1920×1290，不入库）
+python demo/build-hq.py
+node demo/record-cdp.mjs demo/sc-hq 80 9337 1.5 presentation-hq.html jpeg 92
+python demo/assemble.py demo/sc-hq demo/demo-video-hq.mp4 18 slow
+# 入库的 1280 版（由高清版下采样，省一次录制）
+ffmpeg -i demo/demo-video-hq.mp4 -vf scale=1280:860:flags=lanczos \
+  -c:v libx264 -crf 20 -preset medium -pix_fmt yuv420p -c:a copy -movflags +faststart demo/demo-video.mp4
+```
+
+- 早期两代方案已废弃：①「每帧重启 Chrome + virtual-time 截图」有 data-URI 解码竞态导致整幕闪烁；②Windows SAPI 配音（[`demo/synth-tts.ps1`](demo/synth-tts.ps1) 仍保留作为 MeloTTS 不可用时的后备）。
 - [`demo/demo-artifact.md`](demo/demo-artifact.md) — 演示中 `subagent_atomcode` 委派 AtomCode 亲手写出的产出物。
 - [`demo/webui-sessions.png`](demo/webui-sessions.png) — AtomCode webui 截图：工作区下可见由 DSH 委派产生的会话。
 

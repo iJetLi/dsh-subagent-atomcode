@@ -86,7 +86,7 @@ th{background:var(--panel2);color:var(--dim);font-weight:600}
       <div class="logo atom">AtomCode<small>Rust CLI 5.3.1<br>ACP server · webui</small></div>
     </div>
     <h1 class="step">AtomCode 子智能体集成</h1>
-    <div class="sub step">一次性委派 · 多轮协作 · 管理查询 —— 通过 Agent Client Protocol (stdio) 全部打通</div>
+    <div class="sub step">一次性委派 · 多轮协作 · 管理查询 · 反向委托 —— 双向打通</div>
     <div class="sub step">以下每一幕都由真实调用驱动，可在两侧界面回看</div>
   </div>
 </section>
@@ -192,21 +192,68 @@ th{background:var(--panel2);color:var(--dim);font-weight:600}
  {"id":"AtomGit-glm5.3-flash","context_window":512000},
  {"id":"Magpie/auto/deepseek-v4.1-flash","is_default":true}]}}</pre></div>
     <div class="card step" style="flex:1"><div class="cap">交付状态</div><div class="small">
-      仓库 D:\jet\code\js\dsh-subagent-atomcode（git，7 commits）<br>
-      三行 Host 行全部 applied，未重启 DSH web<br>
-      tsc --strict 通过 · smoke.mjs 通过 · E2E 6 步通过<br>
-      README 含安装/配置/实测案例
+      仓库 D:\jet\code\js\dsh-subagent-atomcode（git）<br>
+      四行 Host 行全部 applied，未重启 DSH web<br>
+      tsc --strict 通过 · smoke.mjs 通过 · 双向 E2E 通过<br>
+      README 含安装/配置/双向实测案例
     </div></div>
   </div>
 </section>
 
-<!-- S7 结尾 -->
+<!-- S7 反向链路 -->
 <section class="scene" id="s7">
+  <h2 class="step">反向链路 · AtomCode 主动调用 DSH</h2>
+  <div class="arch step">
+    <div class="box atom"><div class="h">AtomCode 会话</div><div class="li">
+      <span class="k" style="color:#7dd3fc">/dsh-send &lt;任务&gt;</span> 命令<br>
+      或 <span class="k" style="color:#7dd3fc">dsh-link</span> 技能（模型自动触发）<br>
+      零依赖 dsh-send.mjs：读共享 secret 与端点文件，零配置
+    </div></div>
+    <div class="wire"><div>HTTP POST</div><div class="arr">→</div><div>{secret, task, workspace}</div></div>
+    <div class="box dsh"><div class="h">DSH web（3080）内的 receiver</div><div class="li">
+      路由 <span class="k" style="color:#7dd3fc">/api/atomcode-in</span>（auth: anonymous，secret 鉴权）<br>
+      按 workspace 找/建专属 inbound 会话<br>
+      followup 注入 → 等 turn/end → 助手文本作为响应体回传
+    </div></div>
+  </div>
+  <div class="card step"><table>
+    <tr><th>项</th><th>值</th><th>项</th><th>值</th></tr>
+    <tr><td>鉴权</td><td>共享 secret 文件（两侧同读）</td><td>超时</td><td>DSH 侧 120s，发送端 +5s</td></tr>
+    <tr><td>状态码</td><td>400 / 401 / 409 / 503</td><td>并发</td><td>同工作区单飞，跨工作区并行</td></tr>
+  </table></div>
+  <div class="small step">端点发现：热重载时旧路由可能残留，receiver 自动顺延 <code>-2</code>、<code>-3</code>… 并把实际路径写入 <code>~/.dsh-atomcode-link/endpoint.json</code>；DSH 重启后回到标准路径</div>
+</section>
+
+<!-- S8 反向实测 -->
+<section class="scene" id="s8">
+  <h2 class="step">反向实测 · 在 AtomCode 里说一句「让 dsh 回答」</h2>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="bubble q step"><div class="who">用户在 <b>AtomCode</b> 会话里</div>让 dsh 回答：这个仓库的 package.json 里 name 字段是什么？只回复该字段值。</div>
+    <div class="bubble a step"><div class="who"><b>AtomCode</b> · 自动选中 dsh-link 技能</div>运行 dsh-send.mjs → POST 到 DSH web 的 receiver（workspace = 当前对话目录）→ DSH 按工作目录映射到专属 inbound 会话，注入任务并等待该轮结束。</div>
+    <div class="bubble a step"><div class="who"><b>DSH agent</b> · 回传结果</div><span class="hl">@atomcode/dsh-subagent-atomcode</span> —— 原样作为 HTTP 响应体回到 AtomCode，再呈现给用户。</div>
+  </div>
+  <div class="row">
+    <div class="card step" style="flex:1"><div class="cap">实测数据</div><div class="small">
+      <code>dsh-send.mjs "请只回复 pong"</code> → <b>7.1s</b> 返回 <code>pong</code><br>
+      错/缺 secret → 401 · 坏 JSON → 400<br>
+      任务以「上下文注入」出现在 DSH 对应工作区，GUI 可见
+    </div></div>
+    <div class="card step" style="flex:1"><div class="cap">授权与会话</div><div class="small">
+      接收端继承部署默认模型与 standard preset；<br>
+      会话按 workspace 持久化，DSH 重启后 resume；<br>
+      委托期间 DSH 需在线（重启则以超时说明返回）
+    </div></div>
+  </div>
+</section>
+
+<!-- S9 结尾 -->
+<section class="scene" id="s9">
   <div class="center">
     <h1 class="step">Done.</h1>
     <div class="sub step">DSH ⇄ AtomCode：说话即委派，两侧皆可回看</div>
-    <div class="sub step">一次性任务 → subagent_atomcode ／ 迭代协作 → atomcode_chat_* ／ 查询 → atomcode_info</div>
-    <div class="step small">反向链路（AtomCode→DSH）后续复用 phi_ai_switch · atomcode-dsh-link</div>
+    <div class="sub step">正向：subagent_atomcode ／ atomcode_chat_* ／ atomcode_info</div>
+    <div class="sub step">反向：/dsh-send ／ dsh-link 技能 → DSH web 的 atomcode-dsh-receiver</div>
+    <div class="step small">双向委托 · 两侧可视化 · 无常驻端口</div>
   </div>
 </section>
 
