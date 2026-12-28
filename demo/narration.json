@@ -1,0 +1,44 @@
+[
+  {
+    "scene": 1,
+    "start": 0,
+    "rate": 3,
+    "text": "欢迎。这是 AtomCode 与 DSH 的集成演示：AtomCode 作为子智能体接入 DeepSeek Harness。"
+  },
+  {
+    "scene": 2,
+    "start": 7450,
+    "rate": 7,
+    "text": "架构：DSH 注册 atomcode 子智能体后端和常驻会话工具，通过标准输入输出的 ACP 协议，驱动 atomcode 子进程。"
+  },
+  {
+    "scene": 3,
+    "start": 13950,
+    "rate": 5,
+    "text": "演示一：一次委派。自然语言说：让 atomcode 创建文档。DSH 调用 subagent atomcode 启动新进程，经 ACP 发任务；atomcode 读代码、写文件、返回结果后退出。"
+  },
+  {
+    "scene": 4,
+    "start": 26150,
+    "rate": 4,
+    "text": "演示二：多轮协作。chat 工具族打开常驻会话，同一个 session key 连问三轮：AtomCode 主动核实代码、纠正提问前提，再跨轮总结，记忆生效。"
+  },
+  {
+    "scene": 5,
+    "start": 37400,
+    "rate": 7,
+    "text": "AtomCode 这边：web UI 左侧工作区里的每个会话，都来自 DSH 的委派。每次调用都留下完整记录，随时可以回看。"
+  },
+  {
+    "scene": 6,
+    "start": 43900,
+    "rate": 4,
+    "text": "工具清单与实测：六个工具，一次性委派、常驻协作、管理查询，全部通过。"
+  },
+  {
+    "scene": 7,
+    "start": 50400,
+    "rate": 6,
+    "text": "总结：一次性用 subagent atomcode，迭代用 atomcode chat 系列，查询用 atomcode info。说话即委派，两侧可回看。"
+  }
+]

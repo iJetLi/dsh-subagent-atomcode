@@ -1,0 +1,12 @@
+{
+  "name": "atomcode-dsh-link-marketplace",
+  "description": "Local marketplace for the AtomCode -> DSH reverse link (atomcode-dsh-link)",
+  "plugins": [
+    {
+      "name": "atomcode-dsh-link",
+      "source": "./atomcode-plugin",
+      "description": "AtomCode → dsh 反向链路：/dsh-send 命令 + dsh-link 技能 + 零依赖发送脚本。把 AtomCode 侧任务发给本地 DSH 实例并取回结果。",
+      "version": "0.1.0"
+    }
+  ]
+}

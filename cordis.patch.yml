@@ -16,3 +16,9 @@
       name: '@atomcode/dsh-subagent-atomcode'
       config:
         permission: allow
+    - id: atomcode-dsh-receiver
+      name: '@atomcode/dsh-subagent-atomcode/receiver'
+      config:
+        inboundSecretFile: "~/.dsh-atomcode-link/inbound_secret"
+        routePath: /api/atomcode-in
+        turnTimeoutSeconds: 120

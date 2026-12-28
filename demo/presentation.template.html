@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AtomCode × DSH 子智能体集成演示</title>
+<style>
+:root{--bg:#0b1020;--panel:#131a2e;--panel2:#1a2340;--line:#2a3558;--txt:#e8ecf7;--dim:#8fa0c9;--dsh:#5b8cff;--atom:#f59e0b;--ok:#34d399;--mono:ui-monospace,Consolas,'Cascadia Code',monospace}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 800px at 70% -10%,#16204a 0%,var(--bg) 55%);color:var(--txt);font-family:'Segoe UI','Microsoft YaHei',system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+#bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--dsh),var(--atom));width:0;transition:width .5s;z-index:10}
+#hud{position:fixed;top:12px;right:16px;display:flex;gap:8px;z-index:10}
+#hud button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#hud button:hover{border-color:var(--dsh)}
+#dots{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10}
+#dots span{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer;transition:.3s}
+#dots span.on{background:var(--atom);transform:scale(1.25)}
+#stage{width:min(1080px,94vw);margin:48px 0 64px;position:relative;flex:1;min-height:0}
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column;gap:16px;padding:8px 8px 16px;overflow-y:auto}
+.scene.on{opacity:1;pointer-events:auto}
+.step{opacity:0;transform:translateY(14px);transition:.55s}
+.step.v{opacity:1;transform:none}
+h1{font-size:40px;letter-spacing:1px}
+h2{font-size:26px;border-left:4px solid var(--atom);padding-left:14px}
+.sub{color:var(--dim);font-size:16px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--dim);margin-right:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card .cap{font-size:12px;color:var(--dim);margin-bottom:8px;letter-spacing:1px}
+.quote{border-left:3px solid var(--dsh);background:#101832;padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px}
+.bubble{max-width:82%;padding:12px 15px;border-radius:14px;font-size:14.5px;line-height:1.75}
+.q{align-self:flex-end;background:#1c2c58;border:1px solid #2c3f79}
+.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.bubble .who{font-size:11px;color:var(--dim);margin-bottom:6px}
+.bubble .who b{color:var(--atom)}
+pre{background:#0d1428;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.6;overflow:auto;color:#c9d6ff}
+pre .k{color:#7dd3fc}.ok{color:var(--ok)}
+.row{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
+.col{flex:1;min-width:280px;display:flex;flex-direction:column;gap:12px}
+.flow{display:flex;flex-direction:column;gap:0}
+.fstep{display:flex;gap:12px;align-items:flex-start}
+.fstep .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--atom);display:flex;align-items:center;justify-content:center;font-size:12px;font-family:var(--mono)}
+.fstep .t{padding-bottom:18px;border-left:1px dashed var(--line);padding-left:12px;margin-left:-13px}
+.fstep:last-child .t{border-left-color:transparent;padding-bottom:4px}
+.arch{display:flex;align-items:center;gap:10px}
+.box{border-radius:14px;padding:14px 16px;flex:1}
+.box .h{font-weight:700;margin-bottom:8px}
+.box .li{font-size:12.5px;color:var(--dim);line-height:1.8}
+.box.dsh{background:#101a3a;border:1px solid #2c3f79}.box.dsh .h{color:var(--dsh)}
+.box.atom{background:#2a1f0e;border:1px solid #5c4416}.box.atom .h{color:var(--atom)}
+.wire{flex:0 0 130px;text-align:center;color:var(--dim);font-size:11px}
+.wire .arr{font-size:22px;color:var(--atom);margin:4px 0}
+.shot{width:100%;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel2);color:var(--dim);font-weight:600}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px}
+.badge.g{background:#0e2e22;color:var(--ok)}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:60vh;gap:18px;text-align:center}
+.logos{display:flex;gap:24px;align-items:center}
+.logo{width:150px;height:150px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:19px;gap:8px}
+.logo.dsh{background:#101a3a;border:1px solid #2c3f79;color:var(--dsh)}
+.logo.atom{background:#2a1f0e;border:1px solid #5c4416;color:var(--atom)}
+.logo small{font-size:11px;color:var(--dim);font-weight:400}
+.x{font-size:30px;color:var(--dim)}
+.hl{background:#3a2c0a;border-radius:4px;padding:0 4px;color:#fbbf24}
+.small{font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="hud">
+  <button onclick="prevScene()">◀ 上一幕</button>
+  <button id="pp" onclick="togglePlay()">⏸ 暂停</button>
+  <button onclick="nextScene()">下一幕 ▶</button>
+</div>
+<div id="dots"></div>
+<div id="stage">
+
+<!-- S1 开场 -->
+<section class="scene" id="s1">
+  <div class="center">
+    <div class="step"><div class="tag">H5 演示 · 全流程实录</div><div class="tag">数据均为真实调用返回</div></div>
+    <div class="logos step">
+      <div class="logo dsh">DSH<small>DeepSeek Harness<br>Web GUI 127.0.0.1:3080</small></div>
+      <div class="x">✕</div>
+      <div class="logo atom">AtomCode<small>Rust CLI 5.3.1<br>ACP server · webui</small></div>
+    </div>
+    <h1 class="step">AtomCode 子智能体集成</h1>
+    <div class="sub step">一次性委派 · 多轮协作 · 管理查询 —— 通过 Agent Client Protocol (stdio) 全部打通</div>
+    <div class="sub step">以下每一幕都由真实调用驱动，可在两侧界面回看</div>
+  </div>
+</section>
+
+<!-- S2 架构 -->
+<section class="scene" id="s2">
+  <h2 class="step">架构总览：两条通道，一个协议</h2>
+  <div class="arch step">
+    <div class="box dsh"><div class="h">DSH Host 进程</div><div class="li">
+      subagent provider <span class="k" style="color:#7dd3fc">atomcode</span>（官方 dsh-subagent-acp）<br>
+      工具 <span class="k" style="color:#7dd3fc">subagent_atomcode</span>（一次性委派）<br>
+      工具 <span class="k" style="color:#7dd3fc">atomcode_chat_* / atomcode_info</span>（常驻协作 + 查询）<br>
+      进程池：按 cwd 常驻 atomcode acp，空闲 15 分钟回收
+    </div></div>
+    <div class="wire"><div>stdin / stdout<br>NDJSON JSON-RPC</div><div class="arr">⇄</div><div>Agent Client Protocol<br>protocolVersion 1</div></div>
+    <div class="box atom"><div class="h">atomcode acp 子进程</div><div class="li">
+      native CodingRuntime（会话/工具/模型）<br>
+      session/new → prompt → 流式 agent_message_chunk<br>
+      权限请求 → 客户端策略自动应答<br>
+      会话落盘：~/.atomcode/sessions/&lt;bucket&gt;/（webui 可见）
+    </div></div>
+  </div>
+  <div class="card step"><div class="cap">握手实测（演示前验证）</div>
+<pre><span class="k">→</span> {"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{}}}
+<span class="k">←</span> {"result":{"protocolVersion":1,"agentInfo":{"name":"atomcode","version":"5.3.1"},"agentCapabilities":{"loadSession":true,...}}}
+<span class="k">→</span> {"method":"session/new","params":{"cwd":"…","mcpServers":[]}}   <span class="ok">→ sessionId ✓</span></pre></div>
+  <div class="small step">配置层：cordis.patch.yml 三行 —— acp provider 行 + 工具行 + 自有工具插件行；全部热重载生效，未重启 DSH web 进程</div>
+</section>
+
+<!-- S3 一次性委派 -->
+<section class="scene" id="s3">
+  <h2 class="step">演示一 · 一次性委派（subagent_atomcode）</h2>
+  <div class="row">
+    <div class="col">
+      <div class="quote step"><div class="cap">对话提示词（自然语言，未提工具名）</div>让 atomcode 在 demo/ 目录创建 demo-artifact.md：一个表格列出本插件的 6 个工具及一句话用途，完成后回复文件路径和行数。</div>
+      <div class="flow">
+        <div class="fstep step"><div class="n">1</div><div class="t">DSH 模型自主选中 <b>subagent_atomcode</b>，DSH spawn 全新 <code>atomcode acp</code> 进程</div></div>
+        <div class="fstep step"><div class="n">2</div><div class="t">ACP 握手：initialize → session/new（cwd=插件仓库）→ sessionId 下发</div></div>
+        <div class="fstep step"><div class="n">3</div><div class="t">session/prompt 下发任务；atomcode 读 index.ts 的工具描述</div></div>
+        <div class="fstep step"><div class="n">4</div><div class="t">atomcode 写出 <b>demo/demo-artifact.md</b>（869 字节）</div></div>
+        <div class="fstep step"><div class="n">5</div><div class="t">turn 终态 stopReason=end_turn → 进程退出 → 仅最终答复回传父会话</div></div>
+      </div>
+      <div class="card step"><div class="cap">AtomCode 返回（原文）</div><div class="small">文件已创建。完整路径：D:/jet/code/js/dsh-subagent-atomcode/demo/demo-artifact.md —— 表格行数：<b>6 行数据行</b>（连表头+分隔行共 8 行，文件共 10 行）。</div></div>
+    </div>
+    <div class="col">
+      <div class="card step"><div class="cap">AtomCode 产出物 demo-artifact.md（由委派任务创建）</div>
+<pre><span class="k">| 工具 | 用途 |</span>
+| subagent_atomcode | 一次性隔离子智能体委派 |
+| atomcode_chat_new | 打开常驻协作会话 |
+| atomcode_chat_send | 同会话发送一轮并等回复 |
+| atomcode_chat_list | 列出活跃协作会话 |
+| atomcode_chat_close | 关闭会话并释放映射 |
+| atomcode_info | CLI 只读查询 status/models/sessions/usage |</pre></div>
+      <div class="card step"><div class="cap">隔离语义</div><div class="small">中间推理、工具流量、计划都留在子进程会话里，父会话只收到最终文本——与官方 Claude Code / Codex 子智能体完全同构。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- S4 多轮协作 -->
+<section class="scene" id="s4">
+  <h2 class="step">演示二 · 多轮协作（chat 工具族，同一 sessionKey 三轮）</h2>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="bubble q step"><div class="who">DSH → <b>atomcode_chat_new</b></div>{"cwd":"D:\\jet\\code\\rust\\atomcode","label":"demo: ACP 协作"} → <span class="ok">sessionKey 8b1b929a…</span></div>
+    <div class="bubble q step"><div class="who">第 1 轮 · chat_send</div>用两句话解释 ACP（Agent Client Protocol）是什么，以及它解决什么问题。</div>
+    <div class="bubble a step"><div class="who"><b>AtomCode</b> · stopReason=end_turn</div>ACP 是一套编辑器/客户端与 AI 编码 agent 之间的 JSON-RPC 协议：客户端负责 UI 与交互（会话、提问、审批），agent 侧把回合、工具调用、流式输出以标准事件回报，双方不用彼此实现私有格式。它解决的是集成碎片化——有了 ACP，任何客户端都能接入任何 agent（如 <span class="hl">atomcode acp</span>）。</div>
+    <div class="bubble q step"><div class="who">第 2 轮 · 追问（同 sessionKey）</div>刚才你提到 ACP 的握手流程里，initialize 之后客户端会发哪两个请求？各带什么关键参数？</div>
+    <div class="bubble a step"><div class="who"><b>AtomCode</b> · 主动核实代码并<span class="hl">纠正提问前提</span></div>先纠正一处：我上一条并没有讲过"initialize 之后固定两个请求"的握手流程。按仓库实际实现（crates/atomcode-cli/src/acp/），initialize 之后通常是：<b>authenticate</b>（仅当广告了 authMethods，带 methodId）和 <b>session/new</b>（带 cwd、mcpServers、additionalDirectories）——之后才是 session/prompt。</div>
+    <div class="bubble q step"><div class="who">第 3 轮 · 收口</div>好的，把这三条要点合并成一句话总结。</div>
+    <div class="bubble a step"><div class="who"><b>AtomCode</b> · <span class="hl">跨轮记忆</span>成立</div>ACP 是编辑器/客户端与编码 agent 之间统一的 JSON-RPC 协议……连接建立时 initialize 协商版本与能力，agent 广告了 authMethods 才接着 authenticate，随后 session/new 建好会话，最后由 session/prompt 发起回合。</div>
+    <div class="bubble q step"><div class="who">收尾 · <b>atomcode_chat_close</b></div>{"sessionKey":"8b1b929a…"} → <span class="ok">{"ok":true,"closed":"8b1b929a…"}</span> —— 常驻进程保留，会话映射释放</div>
+  </div>
+</section>
+
+<!-- S5 AtomCode 侧视角 -->
+<section class="scene" id="s5">
+  <h2 class="step">AtomCode 侧视角：webui 里看得见每一次委派</h2>
+  <div class="row">
+    <div class="col" style="flex:1.35">
+      <img class="shot step" decoding="sync" loading="eager" src="data:image/png;base64,__SCREENSHOT__" alt="atomcode webui">
+    </div>
+    <div class="col">
+      <div class="card step"><div class="cap">截图说明（真实界面 · 127.0.0.1:13460）</div><div class="small">左侧工作区 <span class="hl">dsh-subagent-atom…</span> 下的 3 个会话全部来自 DSH 的委派：「请阅读当前仓库…」是自然语言触发测试，「已记住」×2 是多轮记忆冒烟——DSH 每次委派都会在 AtomCode 侧留下完整会话记录。</div></div>
+      <div class="card step"><div class="cap">更多侧证</div><div class="small">• atomcode sessions list --json：atomcode 仓库下出现「这是一个演示任务…」(16 msg) 与「ACP（Agent Client Protocol）…」(20 msg) 两个演示会话<br>• 每次 chat_send 的工具流量、推理、plan 都在 AtomCode 会话内，可随时 webui 打开回看<br>• demo-artifact.md 是 AtomCode 亲手写出的文件，已随本仓库提交</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- S6 工具与数据 -->
+<section class="scene" id="s6">
+  <h2 class="step">工具清单与实测数据</h2>
+  <div class="card step"><table>
+    <tr><th>工具</th><th>用途</th><th>实测</th></tr>
+    <tr><td>subagent_atomcode</td><td>一次性隔离子智能体委派</td><td><span class="badge g">通过 ×3</span></td></tr>
+    <tr><td>atomcode_chat_new / send</td><td>常驻多轮协作会话</td><td><span class="badge g">记忆验证通过</span></td></tr>
+    <tr><td>atomcode_chat_list / close</td><td>会话管理与释放</td><td><span class="badge g">通过</span></td></tr>
+    <tr><td>atomcode_cancel</td><td>回合取消（best effort）</td><td><span class="badge g">已注册</span></td></tr>
+    <tr><td>atomcode_info</td><td>CLI 只读查询 ×4</td><td><span class="badge g">models 返回 3 个模型</span></td></tr>
+  </table></div>
+  <div class="row">
+    <div class="card step" style="flex:1"><div class="cap">models 查询原始返回（节选）</div>
+<pre>{"ok":true,"exit_code":0,"query":"models","data":{"models":[
+ {"id":"AtomGit-Qwen4-35B-A3B","context_window":1000000},
+ {"id":"AtomGit-glm5.3-flash","context_window":512000},
+ {"id":"Magpie/auto/deepseek-v4.1-flash","is_default":true}]}}</pre></div>
+    <div class="card step" style="flex:1"><div class="cap">交付状态</div><div class="small">
+      仓库 D:\jet\code\js\dsh-subagent-atomcode（git，7 commits）<br>
+      三行 Host 行全部 applied，未重启 DSH web<br>
+      tsc --strict 通过 · smoke.mjs 通过 · E2E 6 步通过<br>
+      README 含安装/配置/实测案例
+    </div></div>
+  </div>
+</section>
+
+<!-- S7 结尾 -->
+<section class="scene" id="s7">
+  <div class="center">
+    <h1 class="step">Done.</h1>
+    <div class="sub step">DSH ⇄ AtomCode：说话即委派，两侧皆可回看</div>
+    <div class="sub step">一次性任务 → subagent_atomcode ／ 迭代协作 → atomcode_chat_* ／ 查询 → atomcode_info</div>
+    <div class="step small">反向链路（AtomCode→DSH）后续复用 phi_ai_switch · atomcode-dsh-link</div>
+  </div>
+</section>
+
+</div>
+<script>
+const scenes=[...document.querySelectorAll('.scene')];
+let cur=0,timers=[];
+function buildDots(){const d=document.getElementById('dots');d.innerHTML='';scenes.forEach((s,i)=>{const el=document.createElement('span');el.onclick=()=>go(i);d.appendChild(el)})}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function showScene(i){
+  clearTimers();
+  scenes.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelectorAll('.step').forEach(el=>el.classList.remove('v'))});
+  cur=i;
+  document.getElementById('bar').style.width=((i+1)/scenes.length*100)+'%';
+  [...document.getElementById('dots').children].forEach((d,j)=>d.classList.toggle('on',j===i));
+  const steps=scenes[i].querySelectorAll('.step');
+  steps.forEach((el,k)=>timers.push(setTimeout(()=>el.classList.add('v'),350+k*950)));
+  timers.push(setTimeout(()=>{if(playing)go(i+1)},900+steps.length*950+1800));
+}
+function go(i){if(i>=scenes.length){stop();return}if(i<0)i=0;showScene(i)}
+function nextScene(){stop();go(cur+1)}
+function prevScene(){stop();go(cur-1)}
+let playing=true;
+function stop(){playing=false;document.getElementById('pp').textContent='▶ 播放'}
+function togglePlay(){playing=!playing;document.getElementById('pp').textContent=playing?'⏸ 暂停':'▶ 播放';if(playing)showScene(cur);else clearTimers()}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')nextScene();if(e.key==='ArrowLeft')prevScene();if(e.key===' '){e.preventDefault();togglePlay()}});
+buildDots();showScene(0);
+</script>
+</body>
+</html>

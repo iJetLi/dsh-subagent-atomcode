@@ -1,0 +1,7 @@
+{
+  "name": "atomcode-dsh-link",
+  "version": "0.1.0",
+  "description": "AtomCode → dsh 反向链路插件：把 AtomCode 侧的任务主动发给本地 dsh 实例（dsh web 内 atomcode-dsh-receiver 接收端）并取回 dsh agent 的处理结果。含 /dsh-send 命令、dsh-link 技能与零依赖发送脚本。",
+  "commands": "./commands",
+  "skills": "./skills"
+}

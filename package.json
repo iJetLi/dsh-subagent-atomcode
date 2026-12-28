@@ -8,14 +8,18 @@
     ".": "./index.ts",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./receiver": "./receiver/index.ts"
   },
   "files": [
     "index.ts",
+    "receiver",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
-    "icon.svg"
+    "icon.svg",
+    "atomcode-plugin",
+    ".atomcode-plugin"
   ],
   "dsh": {
     "bundle": {
